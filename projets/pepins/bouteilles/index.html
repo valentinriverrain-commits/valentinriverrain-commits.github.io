@@ -1,0 +1,30 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pépins — cuvées en 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font:12px/1.3 "Inter Tight",Arial,sans-serif;color:#fff;user-select:none}
+.bg{position:absolute;inset:0;background:center/100% 100% no-repeat;transition:opacity .6s}
+.stage{position:absolute;inset:0;display:grid;place-items:center;cursor:grab;touch-action:pan-y}
+.stage:active{cursor:grabbing} .stage img{height:88%;max-width:90%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))}
+nav{position:absolute;left:16px;bottom:16px;display:flex;gap:4px}
+nav button{font:inherit;color:#fff;background:rgba(0,0,0,.28);border:0;border-radius:4px;padding:8px 12px;cursor:pointer;backdrop-filter:blur(8px)}
+nav button[aria-pressed=true]{background:#fff;color:#111}
+.hint{position:absolute;right:16px;bottom:22px;opacity:.85}
+</style>
+<div class="bg" id="bg"></div><div class="stage" id="stage"><img id="b" alt="Bouteille Pépins"></div>
+<nav id="nav"></nav><div class="hint">Glisser pour tourner</div>
+<script>
+const C=[["Braise", "braise"], ["Bulle", "bulle"], ["Mûre", "mure"], ["Pétale", "petale"], ["Vif", "vif"], ["Zeste", "zeste"]],N=36;let cur=0,f=0,auto=true,dragX=null,f0=0,cache={};
+const img=document.getElementById('b'),bg=document.getElementById('bg'),nav=document.getElementById('nav');
+const src=(c,i)=>`frames/${C[c][1]}/${String(i+1).padStart(2,'0')}.webp`;
+function preload(c){if(cache[c])return;cache[c]=[...Array(N)].map((_,i)=>{const im=new Image();im.src=src(c,i);return im})}
+function show(){img.src=src(cur,((f%N)+N)%N)}
+function pick(c){cur=c;preload(c);bg.style.backgroundImage=`url(fonds/${C[c][1]}.webp)`;nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===c));show()}
+C.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{auto=false;pick(i)};nav.append(b)});
+const st=document.getElementById('stage');
+st.addEventListener('pointerdown',e=>{auto=false;dragX=e.clientX;f0=f;st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{if(dragX===null)return;f=f0-Math.round((e.clientX-dragX)/12);show()});
+st.addEventListener('pointerup',()=>{dragX=null});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){auto=false;f--;show()}if(e.key==='ArrowRight'){auto=false;f++;show()}});
+setInterval(()=>{if(auto){f++;show()}},90);
+pick(0);C.forEach((_,i)=>setTimeout(()=>preload(i),800+i*300));
+</script></html>

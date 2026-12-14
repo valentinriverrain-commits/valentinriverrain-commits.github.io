@@ -1,0 +1,51 @@
+/* Barre du portfolio dans les pitch decks : même pastille givrée que la navigation du site */
+@font-face { font-family: "Geist"; src: url("/assets/fonts/Geist-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@view-transition { navigation: auto; }
+#dbar { view-transition-name: bar; position: fixed; z-index: 2147483000; left: 50%; bottom: 16px; transform: translate(-50%, 0); border-radius: 8px; background: rgba(255,255,255,.74); color: #111; font: 400 12px/1.3 "Geist", system-ui, sans-serif;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.35);
+  width: max-content; max-width: calc(100vw - 32px); opacity: 1; transition: opacity .5s cubic-bezier(.65,0,.15,1), transform .5s cubic-bezier(.65,0,.15,1); }
+#dbar.is-idle:not(.has-sheet) { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+#dbar a, #dbar button { color: inherit; text-decoration: none; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+#dbar .dbar__row { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; min-width: 0; }
+#dbar .dbar__prog { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+#dbar .dbar__prog i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111; transform-origin: left; transform: scaleX(0); }
+#dbar .dbar__title .roll { display: block; height: 1.3em; overflow: hidden; }
+#dbar .dbar__title .roll > span { display: block; overflow: hidden; text-overflow: ellipsis; transition: transform .6s cubic-bezier(.65,0,.15,1); transform: translateY(calc(var(--y, 0) * -100%)); }
+/* sommaire : comme le panneau Info / profil du site, il s'ouvre DANS la pastille, qui grandit vers le haut,
+   puis les écrans montent en fondu les uns après les autres */
+#dbar .dbar__sheet { display: grid; grid-template-rows: 0fr; contain: inline-size; transition: grid-template-rows .65s cubic-bezier(.7,0,.2,1); }
+#dbar.has-sheet .dbar__sheet { grid-template-rows: 1fr; }
+#dbar .dbar__inner { min-height: 0; overflow: hidden; }
+#dbar.has-sheet .dbar__inner { overflow-y: auto; max-height: min(60vh, 420px); overscroll-behavior: contain; scrollbar-width: none; padding: 6px 6px 0; }
+#dbar .dbar__inner::-webkit-scrollbar { display: none; }
+#dbar .dbar__inner { padding: 0 6px; }
+#dbar .dbar__inner .dbar__item { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s, background .25s, color .25s; }
+#dbar.has-sheet .dbar__inner .dbar__item { opacity: 1; transform: none; transition: opacity .5s cubic-bezier(.7,0,.2,1) calc(var(--i, 0) * 30ms), transform .5s cubic-bezier(.7,0,.2,1) calc(var(--i, 0) * 30ms), background .25s, color .25s; }
+#dbar { transition: opacity .5s cubic-bezier(.65,0,.15,1), transform .5s cubic-bezier(.65,0,.15,1), background .5s cubic-bezier(.7,0,.2,1); }
+#dbar.has-sheet { background: rgba(255,255,255,.82); }
+#dbar .dbar__item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 14px; align-items: baseline; width: 100%; padding: 8px 10px; border-radius: 4px; text-align: left; color: #8d8d89; transition: background .25s, color .25s; }
+#dbar .dbar__item b { font-weight: 400; font-variant-numeric: tabular-nums; min-width: 1.6em; }
+#dbar .dbar__item:hover { background: rgba(0,0,0,.06); color: #111; }
+#dbar .dbar__item.is-on { color: #111; }
+#dbar .dbar__name { white-space: nowrap; margin-right: 8px; }
+#dbar .dbar__title { color: #8d8d89; white-space: nowrap; flex: none; width: 150px; overflow: hidden; }   /* largeur fixe : les boutons ne bougent jamais */
+#dbar .dbar__count:hover:not([disabled]) { background: rgba(0,0,0,.07); }
+#dbar .dbar__nav { display: flex; align-items: center; gap: 0; }
+#dbar .dbar__count { font-variant-numeric: tabular-nums; min-width: 4em; padding: 0 2px; border-radius: 4px; height: 34px; transition: background .25s; text-align: center; color: #111; }
+#dbar .dbar__b { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 4px; transition: background .25s; }
+#dbar .dbar__b:hover { background: rgba(0,0,0,.07); }
+#dbar .dbar__b[disabled] { opacity: .25; cursor: default; background: none; }
+#dbar .dbar__b svg { width: 18px; height: 18px; }
+#dbar .dbar__sep { flex: none; width: 1px; height: 20px; background: rgba(0,0,0,.1); }
+@media (max-width: 600px) { #dbar .dbar__title { display: none; } #dbar { gap: 8px; } }
+@media print, (prefers-reduced-motion: reduce) { #dbar { transition: none; } }
+@media print { #dbar { display: none; } }
+/* viseuse T1 : les boutons ronds et l'étiquette cèdent la place à la barre (souris) */
+@media (pointer: fine) { html.has-dbar #view > .nav, html.has-dbar #view > #label { display: none; } }
+#dbar .dbar__title .roll.no-t > span { transition: none; }
+/* la fine barre de progression du bas de la visionneuse T1 est remplacée par celle de la pastille */
+html.has-dbar #view > #bar { display: none; }
+#dbar .dbar__fs-in, #dbar .dbar__fs-out { display: grid; place-items: center; }
+#dbar .dbar__fs-out, #dbar.is-fs .dbar__fs-in { display: none; }
+#dbar.is-fs .dbar__fs-out { display: grid; }
