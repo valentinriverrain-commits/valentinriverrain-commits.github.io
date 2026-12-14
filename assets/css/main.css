@@ -875,3 +875,6 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
 .e404 p { margin: 0; color: var(--muted); }
 .e404 a { margin-top: 18px; color: var(--ink); text-underline-offset: 3px; text-decoration-color: rgba(0, 0, 0, .25); }
 .e404 a:hover { text-decoration-color: currentColor; }
+
+/* transition de page : la capture de la barre garde ses coins arrondis (sinon coins noirs le temps de la transition) */
+::view-transition-group(bar) { border-radius: 8px; overflow: clip; }

@@ -26,6 +26,8 @@
       if (depth === 0 && k < 2 && el.tagName === "rect" && b.width >= W && b.height >= H) return;
       /* groupe trop grand : on anime ses enfants un par un */
       if (el.tagName === "g" && el.children.length >= 1 && (b.width * b.height > W * H * 0.15 || b.width > 640) && depth < 5) return walk(el, depth + 1);
+      /* colonne groupée (visuel + titre + texte empilés) : on l'anime élément par élément, comme ses voisines */
+      if (el.tagName === "g" && el.children.length > 1 && b.height > 300 && b.width < 640 && depth < 5) return walk(el, depth + 1);
       units.push(el);
     });
   })(root, 0);
@@ -54,10 +56,10 @@
   items.forEach(i => { if (i.kind === "dot" && tiny[sk(i)] < 12) i.kind = "text"; });
 
   /* masque rectangulaire autour d'une boîte */
-  function clip(it, pad) {
+  function clip(it, pad, box) {
     const id = "rv" + (++uid), cp = document.createElementNS(NS, "clipPath"), r = document.createElementNS(NS, "rect");
     cp.setAttribute("id", id); cp.setAttribute("clipPathUnits", "userSpaceOnUse");
-    const b = it.b;
+    const b = box || it.b;
     r.setAttribute("x", b.x - pad); r.setAttribute("y", b.y - pad);
     r.setAttribute("width", b.width + 2 * pad); r.setAttribute("height", b.height + 2 * pad);
     cp.appendChild(r); defs.appendChild(cp); it.g.setAttribute("clip-path", `url(#${id})`);
@@ -82,10 +84,15 @@
                           * Math.max(0, Math.min(a.y + a.height, c.y + c.height, H) - Math.max(a.y, c.y, 0));
   items.forEach(it => {
     if (it.card || it.kind === "panel" || it.kind === "nav" || cardsOnly.includes(it)) return;
-    const best = cardsOnly.map(p => [p, overlap(it.b, p.b)]).filter(([p, o]) => o > 0 && it.b.y >= p.b.y - 150)
+    /* (p.card !== it : pas de boucle, sinon aucun des deux n'entre dans la séquence et ils restent visibles d'emblée) */
+    const best = cardsOnly.map(p => [p, overlap(it.b, p.b)]).filter(([p, o]) => o > 0 && it.b.y >= p.b.y - 150 && p.card !== it)
       .sort((a, c) => c[1] - a[1])[0];
     if (best && best[1] >= 0.2 * best[0].b.width * best[0].b.height) it.card = best[0];
   });
+  /* visuel posé sur un fond (motif « Sounds ») : sa boîte déborde du cadre visible ; ce qui est hors du fond
+     (titre, texte) reprend sa place dans l'ordre de lecture au lieu d'être joué avec le visuel */
+  items.forEach(it => { const c = it.card;
+    if (c && c.kind === "img" && it.kind !== "panel") { const p = items.find(x => x.kind === "panel" && x.card === c); if (p && !inside(it, p)) it.card = null; } });
   /* ordre : lecture de la slide, mais une carte joue son contenu juste après elle (carte par carte) */
   const order = [];
   const push = it => { order.push(it); items.filter(c => c.card === it && c.kind !== "dot" && c.kind !== "nav").sort(reading).forEach(push); };
@@ -108,12 +115,18 @@
     } else if (it.kind === "line") {
       const hor = b.width >= b.height;
       tl.from(it.g, { scaleX: hor ? 0 : 1, scaleY: hor ? 1 : 0, transformOrigin: "0% 0%", duration: 1.1, ease: "power3.inOut" }, t);
+    } else if (it.kind === "panel" && it.card && it.card.kind === "img") {
+      /* fond posé sous un visuel (motif « Sounds ») : il se dévoile avec lui, au même rythme que les images voisines */
+      const r = clip(it, 0);
+      tl.from(r, { attr: { y: b.y + b.height, height: 0 }, duration: 1.1, ease: "power3.inOut" }, 0.2 + order.indexOf(it.card) * step);
     } else if (it.kind === "panel") {
       tl.from(it.g, { opacity: 0, scale: .97, transformOrigin: "50% 50%", duration: .9, ease: "power3.out" }, t);
     } else if (it.kind === "img") {
       /* l'image se dévoile du bas vers le haut et dézoome dans son cadre */
-      const r = clip(it, 0);
-      tl.from(r, { attr: { y: b.y + b.height, height: 0 }, duration: 1.1, ease: "power3.inOut" }, t)
+      /* posé sur un fond (motif « Sounds ») : le masque suit le fond, le motif ne déborde pas pendant l'entrée */
+      const bg = items.find(x => x.kind === "panel" && x.card === it), bb = bg ? bg.b : b;
+      const r = clip(it, 0, bb);
+      tl.from(r, { attr: { y: bb.y + bb.height, height: 0 }, duration: 1.1, ease: "power3.inOut" }, t)
         .from(it.el, { scale: 1.15, transformOrigin: "50% 50%", duration: 1.8, ease: "power3.out" }, t);
       /* boucle : respiration lente dans le cadre */
       loops.push(() => gsap.to(it.el, { scale: 1.035, transformOrigin: "50% 50%", duration: 7 + (n % 3), ease: "sine.inOut", yoyo: true, repeat: -1 }));
