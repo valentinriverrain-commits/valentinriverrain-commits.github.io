@@ -918,4 +918,8 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
   .p-text p { grid-column: 2 / span 3; max-width: 64ch; }
   /* projet suivant : l'image descend jusqu'en bas de l'écran, sous la barre */
   html[data-page="project"] main { padding-bottom: 0; }
+  /* hauteur réelle de l'écran (barres de Safari comprises quand elles se replient) */
+  .p-next { height: 100svh; height: 100dvh; }
+  /* Molecule : cadrage centré sur le logo */
+  .p-next__media[style*="m-molecule"] img { object-position: 50% 50%; }
 }
