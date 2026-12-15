@@ -822,7 +822,7 @@ html[data-view="grid"] .work__soon { left: 16px; bottom: 16px; }   /* vignettes 
 .p-embed--play.is-ready > img { transition: opacity .6s; opacity: 0; }
 
 /* pas de texte brut avant l'animation d'entrée : il reste caché jusqu'à ce que reveal.js ait découpé les lignes (garde-fou : visible après 2,5 s quoi qu'il arrive) */
-html.rv-pre:not(.has-reveal) :is(.p-num, .p-info__id .p-muted, .p-info h1, .p-info__text p, .p-text p, .p-spec__t, .p-next__label b) { visibility: hidden; animation: rv-failsafe 0s 2.5s forwards; }
+html.rv-pre:not(.has-reveal) :is(.p-num, .p-info__id .p-muted, .p-info h1, .p-info__text p, .p-links, .p-text p, .p-spec__t, .p-next__label b) { visibility: hidden; animation: rv-failsafe 0s 2.5s forwards; }
 @keyframes rv-failsafe { to { visibility: visible; } }
 
 /* =====================================================================
@@ -885,6 +885,12 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
 .p-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; }
 .p-links a, .p-links button { padding: 6px 0; font: inherit; color: #fff; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .25s; }
 .p-links a:hover, .p-links button:hover { text-decoration-color: #fff; }
+/* animation d'entrée : le soulignement passe sur la ligne masquée, avec assez de marge pour ne pas être rogné */
+.p-links .ln { display: inline-block; vertical-align: top; padding-bottom: 8px; margin-bottom: -8px; }
+.p-links:not(.in) .ln > span { transform: translateY(calc(100% + 12px)); }
+.p-links:has(.ln) :is(a, button) { text-decoration: none; }
+.p-links .ln > span { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: transform .9s var(--ease) calc(var(--i, 0) * 70ms), text-decoration-color .25s; }
+.p-links :is(a, button):hover .ln > span { text-decoration-color: #fff; }
 @media (max-width: 760px) { .p-links a, .p-links button { padding: 10px 0; } }
 /* « Continuer à défiler » : seulement à la molette ; au doigt, on touche l'image du projet suivant */
 @media (max-width: 760px), (hover: none) { .p-next__hint { display: none; } }
