@@ -41,8 +41,8 @@
 @media (max-width: 600px) { #dbar .dbar__title { display: none; } #dbar { gap: 8px; } }
 @media print, (prefers-reduced-motion: reduce) { #dbar { transition: none; } }
 @media print { #dbar { display: none; } }
-/* viseuse T1 : les boutons ronds et l'étiquette cèdent la place à la barre (souris) */
-@media (pointer: fine) { html.has-dbar #view > .nav, html.has-dbar #view > #label { display: none; } }
+/* visionneuse : les boutons ronds et l'étiquette cèdent la place à la barre */
+html.has-dbar #view > .nav, html.has-dbar #view > #label { display: none; }
 #dbar .dbar__title .roll.no-t > span { transition: none; }
 /* la fine barre de progression du bas de la visionneuse T1 est remplacée par celle de la pastille */
 html.has-dbar #view > #bar { display: none; }

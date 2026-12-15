@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Torso Electronics Deck</title><style>#view>#bar{display:none}</style><link rel="stylesheet" href="/assets/css/deck-bar.css?v=8b990162"><script src="/assets/js/deck-bar.js?v=8b990162" defer data-back="/projets/torso/" data-title="Torso Electronics" data-slides="[[&quot;00-cover&quot;, &quot;Cover&quot;], [&quot;01-summary&quot;, &quot;Summary&quot;], [&quot;02-products&quot;, &quot;Products&quot;], [&quot;03-s4&quot;, &quot;S4&quot;], [&quot;04-t1&quot;, &quot;T1&quot;], [&quot;05-interface&quot;, &quot;Interface&quot;], [&quot;06-ecosystem&quot;, &quot;Ecosystem&quot;], [&quot;07-timeline&quot;, &quot;Timeline&quot;], [&quot;08-live-sessions&quot;, &quot;Live Sessions&quot;]]"></script>
+<style>
+/* Visionneuse plein écran : chaque écran du deck (1920x1080) dans un cadre ; en portrait, le cadre pivote pour lire en paysage */
+:root{--ink:#EAEAE9;--paper:#FFFFFF;--dim:rgba(255,255,255,.55);--rail:rgba(255,255,255,.18);--chip:rgba(15,14,18,.55);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--paper);overflow:hidden;overscroll-behavior:none}
+#view{position:fixed;left:0;top:0;transform-origin:0 0;background:var(--ink)}
+#view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--ink);opacity:0;transition:opacity .5s ease}
+#view iframe.on{opacity:1}
+/* calque tactile : glisser ou toucher les bords pour changer d'écran (téléphone) */
+#touch{position:absolute;inset:0;z-index:2;display:none;touch-action:none}
+@media (pointer:coarse){#touch{display:block}}
+.nav{position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;border:1px solid var(--rail);border-radius:50%;background:var(--chip);color:var(--paper);
+  display:grid;place-items:center;cursor:pointer;z-index:3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:.9;transition:opacity .3s;touch-action:manipulation}
+.nav:hover,.nav:focus-visible{opacity:1;outline:1px solid var(--paper);outline-offset:2px}
+.nav svg{width:16px;height:16px}
+#prev{left:max(10px,env(safe-area-inset-left,0px))}#next{right:max(10px,env(safe-area-inset-right,0px))}
+.nav[disabled]{opacity:.2;cursor:default}
+#bar{position:absolute;left:0;right:0;bottom:0;height:3px;display:flex;gap:2px;z-index:3;pointer-events:none}
+#bar i{flex:1;background:var(--rail)}#bar i.on{background:var(--paper)}
+#label{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--paper);background:var(--chip);padding:7px 10px;border-radius:2px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#label.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#view iframe{transition:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap">
+
+<div id="view">
+  <div id="touch" aria-hidden="true"></div>
+  <button class="nav" id="prev" aria-label="Écran précédent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg></button>
+  <button class="nav" id="next" aria-label="Écran suivant"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg></button>
+  <div id="label"></div>
+  <div id="bar"></div>
+</div>
+
+<script>
+(function(){
+const SCREENS=[
+ ['00-cover','Cover'],['01-summary','Summary'],['02-products','Products'],['03-s4','S4'],['04-t1','T1'],
+ ['05-interface','Interface'],['06-ecosystem','Ecosystem'],['07-timeline','Timeline'],['08-live-sessions','Live Sessions']];
+const view=document.getElementById('view'),bar=document.getElementById('bar'),label=document.getElementById('label');
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+SCREENS.forEach(()=>bar.appendChild(document.createElement('i')));
+
+/* en portrait, le cadre pivote de 90° : le deck se lit en paysage sans tourner le téléphone */
+/* au doigt, en portrait : on garde une bande en bas pour la barre (elle ne couvre pas l'écran) */
+const coarse=matchMedia('(pointer:coarse)').matches;
+function layout(){const W=innerWidth,rot=innerHeight>W,H=innerHeight-(rot&&coarse&&document.documentElement.classList.contains('has-dbar')?76:0);
+  if(rot){view.style.width=H+'px';view.style.height=W+'px';view.style.transform='translateX('+W+'px) rotate(90deg)';}
+  else{view.style.width=W+'px';view.style.height=H+'px';view.style.transform='none';}}
+addEventListener('resize',layout);addEventListener('load',layout);layout();
+
+let cur=-1,frame=null,hideT=null;
+function idx(){const h=(location.hash||'').slice(1);const i=SCREENS.findIndex(s=>s[0]===h);return i<0?0:i;}
+function mark(i){cur=i;[...bar.children].forEach((b,j)=>b.classList.toggle('on',j<=i));
+  prev.disabled=i===0;next.disabled=i===SCREENS.length-1;
+  label.textContent=String(i+1).padStart(2,'0')+' / '+String(SCREENS.length).padStart(2,'0')+' · '+SCREENS[i][1];
+  label.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>label.classList.remove('show'),1800);
+}
+function go(i){if(i<0||i>=SCREENS.length||i===cur)return;mark(i);
+  const old=frame,f=document.createElement('iframe');f.title=SCREENS[i][1];f.setAttribute('allow','autoplay');
+  f.src=SCREENS[i][0]+'.html';view.insertBefore(f,prev);frame=f;
+  /* l'ancien écran reste affiché tant que le nouveau n'est pas prêt : jamais de page blanche */
+  let shown=false;
+  f.addEventListener('load',()=>{hook(f);if(shown)return;shown=true;
+    try{const d=f.contentWindow.TORSO_DECK;if(d&&d.tl.progress()<1)d.tl.play(0);}catch(e){}
+    requestAnimationFrame(()=>f.classList.add('on'));
+    setTimeout(()=>{view.querySelectorAll('iframe').forEach(x=>{if(x!==frame&&(x===old||x.compareDocumentPosition(f)&4))x.remove();});warm(i+1);},550);});}
+/* prépare l'écran suivant (page et images en cache, sans rien afficher) */
+const warmed=new Set();
+async function warm(i){if(!SCREENS[i]||warmed.has(i))return;warmed.add(i);
+  try{const h=await(await fetch(SCREENS[i][0]+'.html')).text();
+    new Set(h.match(/assets\/(?:photos|img)\/[\w./-]+\.(?:jpe?g|png|webp)/g)||[]).forEach(u=>{fetch(u).catch(()=>{});});}catch(e){}}
+window.DECK={go,next:()=>go(cur+1),prev:()=>go(cur-1),open:id=>go(SCREENS.findIndex(s=>s[0]===id))};
+/* dans l'écran : glisser pour changer d'écran ; un lien du sommaire ouvre le bon chapitre */
+function hook(f){let w,d;try{w=f.contentWindow;d=f.contentDocument;}catch(e){return;}if(!d)return;
+  d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href$=".html"]');if(!a)return;
+    const n=a.getAttribute('href').replace('.html','');const k=SCREENS.findIndex(s=>s[0]===n);if(k>=0){e.preventDefault();go(k);}},true);
+  let x0=null,y0=null;
+  d.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;},{passive:true});
+  d.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(cur+(dx<0?1:-1));},{passive:true});
+  d.addEventListener('keydown',key);}
+function key(e){if(e.key==='ArrowRight'||e.key===' ')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);}
+prev.addEventListener('click',()=>go(cur-1));next.addEventListener('click',()=>go(cur+1));
+/* téléphone : glisser à gauche / à droite, ou toucher l'écran (début = précédent, reste = suivant) */
+const touch=document.getElementById('touch');let p0=null;
+touch.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY,t:Date.now()};});
+touch.addEventListener('pointerup',e=>{if(!p0)return;const r=view.getBoundingClientRect(),rot=view.style.transform!=='none';
+  /* glisser vers la gauche ou vers le haut = suivant (le deck est pivoté en portrait, les deux gestes sont naturels) */
+  const dx=e.clientX-p0.x,dy=e.clientY-p0.y,d=Math.abs(dx)>Math.abs(dy)?dx:dy,start=p0;p0=null;
+  if(Math.abs(d)>40){go(cur+(d<0?1:-1));return;}
+  if(Math.abs(d)<12){const along=rot?(start.y-r.top)/r.height:(start.x-r.left)/r.width;go(cur+(along<.3&&cur>0?-1:1));}});
+/* pas de « tirer pour actualiser » : un glissé vers le bas rechargeait la page */
+touch.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+touch.addEventListener('pointercancel',()=>{p0=null;});
+addEventListener('keydown',key);
+go(idx());
+})();
+</script>
+
+</body></html>

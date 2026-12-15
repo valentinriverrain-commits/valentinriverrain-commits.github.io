@@ -878,3 +878,18 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
 
 /* transition de page : la capture de la barre garde ses coins arrondis (sinon coins noirs le temps de la transition) */
 ::view-transition-group(bar) { border-radius: 8px; overflow: clip; }
+
+/* barre : même largeur avec ou sans icônes de projet, fermée ou ouverte */
+.bar { width: var(--bar-w); }
+/* accès au projet, en toutes lettres sous l'intro (les icônes de la barre seules n'étaient pas comprises) */
+.p-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; }
+.p-links a, .p-links button { padding: 6px 0; font: inherit; color: #fff; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .25s; }
+.p-links a:hover, .p-links button:hover { text-decoration-color: #fff; }
+@media (max-width: 760px) { .p-links a, .p-links button { padding: 10px 0; } }
+/* « Continuer à défiler » : seulement à la molette ; au doigt, on touche l'image du projet suivant */
+@media (max-width: 760px), (hover: none) { .p-next__hint { display: none; } }
+/* téléphone : « Projet suivant + titre » en bas de l'image, visible quand on arrive au bout de la page */
+@media (max-width: 760px) {
+  .p-next .p-next__label { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); }
+  .p-next .p-next__media::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent); pointer-events: none; }
+}

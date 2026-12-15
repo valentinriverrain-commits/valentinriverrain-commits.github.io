@@ -9,6 +9,8 @@
   const scrim = document.querySelector('.scrim');
   const setMenu = open => window.barMenu.set(open);   // panneau géré par bar.js
 
+  document.querySelector('[data-infos]')?.addEventListener('click', () => window.barMenu.set(true, 'project'));   // lien « Infos du projet » sous l'intro
+
   /* mémorise le projet pour que la home se replace dessus au retour */
   try { sessionStorage.setItem('from', location.pathname.split('/').filter(Boolean)[1] || ''); } catch (e) {}
 
@@ -165,7 +167,8 @@
     if (viewer.hidden) return;
     viewer.classList.remove('is-open');
     if (document.fullscreenElement === viewer) document.exitFullscreen?.().catch(() => {});
-    setTimeout(() => { viewer.hidden = true; viewer.querySelector('iframe')?.remove(); document.documentElement.style.overflow = ''; }, 350);
+    setTimeout(() => { viewer.hidden = true; viewer.querySelector('iframe')?.remove(); document.documentElement.style.overflow = document.documentElement.style.overscrollBehavior = '';
+      document.querySelectorAll('.p-media.is-in video').forEach(v => { const r = v.getBoundingClientRect(); if (v.src && !reduced && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); }); }, 350);
     lastOpener?.focus();
   };
   // délégation : couvre aussi le bouton pitch deck ajouté plus tard dans la barre
@@ -178,6 +181,8 @@
     f.src = btn.dataset.open; f.allow = 'fullscreen; autoplay'; f.title = 'Pitch deck';
     viewer.prepend(f); viewer.hidden = false;
     document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';   // pas de « tirer pour actualiser » pendant le deck
+    document.querySelectorAll('.p-media video').forEach(v => v.pause());   // les vidéos de la page ne tournent pas derrière
     void viewer.offsetWidth; viewer.classList.add('is-open');   // fondu d'apparition sans dépendre d'une frame
     try { (viewer.requestFullscreen || viewer.webkitRequestFullscreen)?.call(viewer)?.catch?.(() => {}); } catch (e) {}   // plongée directe : plein écran dès l'ouverture (le clic sert de geste)
     f.addEventListener('load', () => { f.focus(); try {   // Échap depuis le deck ferme aussi la visionneuse
@@ -310,10 +315,7 @@
       if (!atBottom()) { if (target) setTarget(0); return; }
       setTarget(target + e.deltaY / 900);
     }, { passive: true });
-    let ty = null, t0 = 0;
-    addEventListener('touchstart', e => { ty = atBottom() ? e.touches[0].clientY : null; t0 = target; }, { passive: true });
-    addEventListener('touchmove', e => { if (ty === null || going) return; setTarget(t0 + (ty - e.touches[0].clientY) / 320); }, { passive: true });
-    addEventListener('touchend', () => { ty = null; if (!going && target < 1) setTarget(0); }, { passive: true });
+    // au doigt : pas de geste en bas de page (le rebond de Safari l'empêche de marcher), on touche l'image
     addEventListener('resize', () => { if (!going) apply(0); });
   }
 

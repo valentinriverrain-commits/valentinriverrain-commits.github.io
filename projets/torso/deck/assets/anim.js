@@ -186,9 +186,11 @@
   const go = k => {
     const n = window.CURRENT + k;
     if (n < 0 || n >= window.SLIDES.length) return;
+    try { if (parent !== window && parent.DECK) { parent.DECK.go(n); return; } } catch (e) {}   // dans le lecteur (index.html) : c'est lui qui change d'écran
     gsap.to(stage, { opacity: 0, duration: .3, ease: "power1.in", onComplete: () => { location.href = window.SLIDES[n] + ".html"; } });
   };
   addEventListener("keydown", e => {
+    if (["ArrowRight", "ArrowLeft", " "].includes(e.key) && parent !== window) { try { if (parent.DECK) { e.preventDefault(); return; } } catch (x) {} }   // le lecteur écoute déjà ces touches
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); }
     else if (["ArrowLeft", "PageUp"].includes(e.key)) go(-1);
     else if (e.key === "r" || e.key === "R") location.reload();

@@ -84,6 +84,7 @@
   function goTo(i) {
     const s = slides[i - 1]; if (!s) return;
     setProg(i, slides.length);
+    if (window.DECK) { window.DECK.open(s[0]); return; }
     if (window.SLIDES) { location.href = s[0] + '.html'; return; }
     const f = document.querySelector('#view iframe:last-of-type'), d = f && f.contentDocument;     // visionneuse T1 : on passe par le lien du sommaire, qu'elle sait déjà suivre
     if (d) { const a = d.createElement('a'); a.href = s[0] + '.html'; d.body.append(a); a.click(); a.remove(); }
@@ -119,7 +120,8 @@
 
   // visible quand on bouge, discrète après quelques secondes
   let t, over = false;
-  function wake() { bar.classList.remove('is-idle'); clearTimeout(t); t = setTimeout(() => { if (!over && !open) bar.classList.add('is-idle'); }, 2800); }
+  const keep = () => matchMedia('(pointer: coarse) and (orientation: portrait)').matches;   // téléphone tenu droit : la barre a sa place sous l'écran, elle reste
+  function wake() { bar.classList.remove('is-idle'); clearTimeout(t); t = setTimeout(() => { if (!over && !open && !keep()) bar.classList.add('is-idle'); }, 2800); }
   bar.addEventListener('pointerenter', () => { over = true; wake(); });
   bar.addEventListener('pointerleave', () => { over = false; wake(); });
   const evs = ['mousemove', 'pointerdown', 'touchstart', 'keydown'];
