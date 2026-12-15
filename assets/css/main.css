@@ -916,4 +916,6 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
   .p-links a, .p-links button { padding: 4px 0; }
   .p-text { padding: 40px var(--ip) 32px; }
   .p-text p { grid-column: 2 / span 3; max-width: 64ch; }
+  /* projet suivant : l'image descend jusqu'en bas de l'écran, sous la barre */
+  html[data-page="project"] main { padding-bottom: 0; }
 }
