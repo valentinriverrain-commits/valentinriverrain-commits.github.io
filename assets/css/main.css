@@ -902,3 +902,18 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
 
 /* flèche des liens externes : toujours celle de Geist (iOS la prenait dans une autre police, plus large) */
 .arr { font-family: "Geist", sans-serif; font-weight: 400; }
+
+/* mots composés (T-1, S-4) : jamais coupés au tiret, sinon le découpage en lignes de reveal.js casse */
+.w { white-space: nowrap; }
+
+/* mobile en paysage : peu de hauteur, la barre flottante mange le bas de l'écran */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 761px) {
+  html[data-page="project"] .p-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); padding-bottom: 120px; }
+  .p-info__id { grid-column: 2; }
+  .p-info__text { grid-column: 3; }
+  .p-info__text p { max-width: 56ch; }
+  .p-links { margin-top: 8px; }
+  .p-links a, .p-links button { padding: 4px 0; }
+  .p-text { padding: 40px var(--ip) 32px; }
+  .p-text p { grid-column: 2 / span 3; max-width: 64ch; }
+}
