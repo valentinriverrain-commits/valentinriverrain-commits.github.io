@@ -900,8 +900,13 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
   .p-next .p-next__media::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent); pointer-events: none; }
 }
 
-/* flèche des liens externes : toujours celle de Geist (iOS la prenait dans une autre police, plus large) */
-.arr { font-family: "Geist", sans-serif; font-weight: 400; }
+/* flèche des liens externes : dessinée (identique partout), petite et grasse comme sur desktop */
+.arr { display: inline-block; width: .6em; height: .6em; margin-left: .1em; vertical-align: 0; text-indent: 2em; white-space: nowrap; overflow: hidden; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 8.4 8 2M2.9 1.6h5.5v5.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 8.4 8 2M2.9 1.6h5.5v5.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* soulignement dessiné en fond : il passe aussi sous la flèche */
+.p-links .ln > span { text-decoration: none !important; background-image: linear-gradient(var(--ul, rgba(255, 255, 255, .45)), var(--ul, rgba(255, 255, 255, .45))); background-size: 100% 1px; background-position: 0 calc(100% - 1px); background-repeat: no-repeat; padding-bottom: 3px; }
+.p-links :is(a, button):hover .ln > span { --ul: #fff; }
+.m-proj__credits a:has(.arr) { text-decoration: none; background: linear-gradient(rgba(0, 0, 0, .25), rgba(0, 0, 0, .25)) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; }
+.m-proj__credits a:has(.arr):hover { background-image: linear-gradient(currentColor, currentColor); }
 
 /* mots composés (T-1, S-4) : jamais coupés au tiret, sinon le découpage en lignes de reveal.js casse */
 .w { white-space: nowrap; }
