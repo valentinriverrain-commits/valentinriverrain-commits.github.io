@@ -11,6 +11,17 @@
     });
     els.push(credits);
   }
+  /* liens sous l'intro (Voir le site, Infos) : chacun monte sous son masque, juste après les lignes du texte */
+  const links = document.querySelector('.p-links');
+  if (links) {
+    [...links.children].forEach(c => { c.innerHTML = `<span class="ln"><span>${c.innerHTML}</span></span>`; });
+    els.push(links);
+  }
+  const delayLinks = () => {
+    if (!links) return;
+    const n = links.parentElement.querySelectorAll('p .ln').length;
+    [...links.children].forEach((c, k) => c.querySelector('.ln > span').style.setProperty('--i', n + k));
+  };
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: 0.15 });
@@ -26,7 +37,7 @@
     });
     el.innerHTML = lines.map((l, i) => `<span class="ln" aria-hidden="true"><span style="--i:${i}">${l.join(' ')}</span></span>`).join('');
   }
-  const run = () => els.forEach(el => { if (el === credits) return; const was = el.classList.contains('in'); split(el); if (was) el.classList.add('in'); });
+  const run = () => { els.forEach(el => { if (el === credits || el === links) return; const was = el.classList.contains('in'); split(el); if (was) el.classList.add('in'); }); delayLinks(); };
   // page pré-rendue en arrière-plan : on attend qu'elle soit réellement affichée pour lancer les apparitions
   const shown = new Promise(r => document.prerendering ? document.addEventListener('prerenderingchange', r, { once: true }) : r());
   Promise.all([shown, document.fonts ? document.fonts.ready : null]).then(() => {
