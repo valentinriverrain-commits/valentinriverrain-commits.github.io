@@ -822,7 +822,7 @@ html[data-view="grid"] .work__soon { left: 16px; bottom: 16px; }   /* vignettes 
 .p-embed--play.is-ready > img { transition: opacity .6s; opacity: 0; }
 
 /* pas de texte brut avant l'animation d'entrée : il reste caché jusqu'à ce que reveal.js ait découpé les lignes (garde-fou : visible après 2,5 s quoi qu'il arrive) */
-html.rv-pre:not(.has-reveal) :is(.p-num, .p-info__id .p-muted, .p-info h1, .p-info__text p, .p-links, .p-text p, .p-spec__t, .p-next__label b) { visibility: hidden; animation: rv-failsafe 0s 2.5s forwards; }
+html.rv-pre:not(.has-reveal) :is(.p-num, .p-info__id .p-muted, .p-info h1, .p-info__text p, .p-text p, .p-spec__t, .p-next__label b) { visibility: hidden; animation: rv-failsafe 0s 2.5s forwards; }
 @keyframes rv-failsafe { to { visibility: visible; } }
 
 /* =====================================================================
@@ -885,12 +885,6 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
 .p-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; }
 .p-links a, .p-links button { padding: 6px 0; font: inherit; color: #fff; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .25s; }
 .p-links a:hover, .p-links button:hover { text-decoration-color: #fff; }
-/* animation d'entrée : le soulignement passe sur la ligne masquée, avec assez de marge pour ne pas être rogné */
-.p-links .ln { display: inline-block; vertical-align: top; padding-bottom: 8px; margin-bottom: -8px; }
-.p-links:not(.in) .ln > span { transform: translateY(calc(100% + 12px)); }
-.p-links:has(.ln) :is(a, button) { text-decoration: none; }
-.p-links .ln > span { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: transform .9s var(--ease) calc(var(--i, 0) * 70ms), text-decoration-color .25s; }
-.p-links :is(a, button):hover .ln > span { text-decoration-color: #fff; }
 @media (max-width: 760px) { .p-links a, .p-links button { padding: 10px 0; } }
 /* « Continuer à défiler » : seulement à la molette ; au doigt, on touche l'image du projet suivant */
 @media (max-width: 760px), (hover: none) { .p-next__hint { display: none; } }
@@ -898,33 +892,4 @@ html[data-page="404"], html[data-page="404"] body { height: auto; overflow: visi
 @media (max-width: 760px) {
   .p-next .p-next__label { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); }
   .p-next .p-next__media::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent); pointer-events: none; }
-}
-
-/* flèche des liens externes : dessinée (identique partout), petite et grasse comme sur desktop */
-.arr { display: inline-block; width: .6em; height: .6em; margin-left: .1em; vertical-align: 0; text-indent: 2em; white-space: nowrap; overflow: hidden; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 8.4 8 2M2.9 1.6h5.5v5.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 8.4 8 2M2.9 1.6h5.5v5.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-/* soulignement dessiné en fond : il passe aussi sous la flèche */
-.p-links .ln > span { text-decoration: none !important; background-image: linear-gradient(var(--ul, rgba(255, 255, 255, .45)), var(--ul, rgba(255, 255, 255, .45))); background-size: 100% 1px; background-position: 0 calc(100% - 1px); background-repeat: no-repeat; padding-bottom: 3px; }
-.p-links :is(a, button):hover .ln > span { --ul: #fff; }
-.m-proj__credits a:has(.arr) { text-decoration: none; background: linear-gradient(rgba(0, 0, 0, .25), rgba(0, 0, 0, .25)) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; }
-.m-proj__credits a:has(.arr):hover { background-image: linear-gradient(currentColor, currentColor); }
-
-/* mots composés (T-1, S-4) : jamais coupés au tiret, sinon le découpage en lignes de reveal.js casse */
-.w { white-space: nowrap; }
-
-/* mobile en paysage : peu de hauteur, la barre flottante mange le bas de l'écran */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 761px) {
-  html[data-page="project"] .p-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); padding-bottom: 120px; }
-  .p-info__id { grid-column: 2; }
-  .p-info__text { grid-column: 3; }
-  .p-info__text p { max-width: 56ch; }
-  .p-links { margin-top: 8px; }
-  .p-links a, .p-links button { padding: 4px 0; }
-  .p-text { padding: 40px var(--ip) 32px; }
-  .p-text p { grid-column: 2 / span 3; max-width: 64ch; }
-  /* projet suivant : l'image descend jusqu'en bas de l'écran, sous la barre */
-  html[data-page="project"] main { padding-bottom: 0; }
-  /* hauteur réelle de l'écran (barres de Safari comprises quand elles se replient) */
-  .p-next { height: 100svh; height: 100dvh; }
-  /* Molecule : cadrage centré sur le logo */
-  .p-next__media[style*="m-molecule"] img { object-position: 50% 50%; }
 }
