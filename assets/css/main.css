@@ -765,8 +765,9 @@ html:not(.vt-inpage)::view-transition-old(root), html:not(.vt-inpage)::view-tran
 
 /* changement de page : l'ancienne image reste opaque dessous pendant que la nouvelle apparaît (plus de carré gris) */
 html:not(.vt-inpage)::view-transition-old(.media) { animation: none; opacity: 1; }
-/* la nouvelle image n'apparaît qu'après un court délai : le temps que le navigateur la décode (sinon flou / cadre vide) */
-html:not(.vt-inpage)::view-transition-new(.media) { animation: .3s .25s var(--ease) both vt-fade-in; }
+/* la nouvelle image est là dès le départ : pas de fondu entre deux cadrages différents (vignette de la grille / grande image),
+   qui donnait une image en double. C'est la même image, déjà chargée ; à défaut, l'aperçu flou (--lqip) prend sa place */
+html:not(.vt-inpage)::view-transition-new(.media) { animation: none; opacity: 1; }
 
 /* plein écran : seule l'image affichée participe à la transition de page (moins de captures, plus léger) */
 html:not([data-view="grid"]) .work:not(.is-active) .work__media { view-transition-name: none; }

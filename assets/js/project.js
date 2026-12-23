@@ -11,6 +11,18 @@
 
   document.querySelector('[data-infos]')?.addEventListener('click', () => window.barMenu.set(true, 'project'));   // lien « Infos du projet » sous l'intro
 
+  /* la vignette « projet suivant » ne s'anime que si l'on va vers ce projet :
+     au retour vers la home, elle s'envolait jusqu'à sa place dans la grille */
+  const nextLink = document.querySelector('.p-next'), nextMedia = nextLink?.querySelector('.p-next__media');
+  if (nextMedia) {
+    const vtName = nextMedia.style.viewTransitionName;
+    addEventListener('pageswap', e => {
+      const to = e.activation?.entry?.url;
+      nextMedia.style.viewTransitionName = to && new URL(to).pathname === new URL(nextLink.href).pathname ? vtName : 'none';
+    });
+    addEventListener('pageshow', () => { nextMedia.style.viewTransitionName = vtName; });
+  }
+
   /* mémorise le projet pour que la home se replace dessus au retour */
   try { sessionStorage.setItem('from', location.pathname.split('/').filter(Boolean)[1] || ''); } catch (e) {}
 
