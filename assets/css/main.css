@@ -236,7 +236,7 @@ html.vt-inpage::view-transition-old(root) { animation: .35s var(--ease) both vt-
 html.vt-inpage::view-transition-new(root) { animation: .5s .3s var(--ease) both vt-fade-in; }
 /* plein écran ⇄ grille : seule l'image du projet suivi se déplace ; les autres vignettes
    ne volent plus depuis le plein écran, elles apparaissent avec le reste de la page */
-html.vt-solo .work:not(.vt-focus) .work__media { view-transition-name: none; }
+html.vt-solo .work:not(.vt-focus) .work__media, html.vt-leave .work:not(.vt-focus) .work__media { view-transition-name: none; }
 /* l'image suivie : fondu ancien/nouveau plus court pour éviter le « double » pendant le recadrage */
 html.vt-inpage::view-transition-old(.media) { animation: .3s var(--ease) both vt-fade-out; }
 html.vt-inpage::view-transition-new(.media) { animation: .3s var(--ease) both vt-fade-in; }

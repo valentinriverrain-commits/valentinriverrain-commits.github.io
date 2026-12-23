@@ -285,6 +285,13 @@
   const cycleView = () => setView(nextView());
   viewBtn.addEventListener('click', cycleView);
   /* les vignettes et la scène sont de vrais liens vers les pages projet */
+  /* grille → page projet : seule la vignette cliquée s'agrandit ; les autres ne restent pas affichées par-dessus la nouvelle page */
+  works.forEach((w, i) => w.querySelector('.work__hit')?.addEventListener('click', () => {
+    if (!isGrid()) return;
+    works.forEach((x, j) => x.classList.toggle('vt-focus', j === i));
+    root.classList.add('vt-leave');
+  }));
+  addEventListener('pageshow', () => { root.classList.remove('vt-leave'); works.forEach(w => w.classList.remove('vt-focus')); });
 
   /* =========================================================
      Menu
